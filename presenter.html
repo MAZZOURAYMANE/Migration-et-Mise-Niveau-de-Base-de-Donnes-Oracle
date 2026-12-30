@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vue Présentateur — Atelier 6 DBA Oracle</title>
+  <style>
+    :root {
+      --bg: #0B1120;
+      --surface: #111827;
+      --card: #1E293B;
+      --card-hover: #243247;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text: #F8FAFC;
+      --text-soft: #CBD5E1;
+      --muted: #94A3B8;
+      --red: #F80000;
+      --red-soft: rgba(248, 0, 0, 0.16);
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --blue: #38BDF8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TOP TOOLBAR ================= */
+    #toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 22px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .tb-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 14.5px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 10px rgba(248, 0, 0, 0.65);
+    }
+
+    /* Connection Status Badge */
+    #conn-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      transition: all 0.25s ease;
+    }
+
+    #conn-status .s-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748B;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #conn-status.connected {
+      background: var(--green-soft);
+      color: #6EE7B7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    #conn-status.connected .s-dot {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    /* Buttons */
+    .btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--card-hover); border-color: rgba(255,255,255,0.35); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: #DC2626; border-color: #DC2626; }
+
+    .btn-green {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6EE7B7;
+    }
+    .btn-green:hover { background: rgba(16, 185, 129, 0.28); }
+
+    /* Timer */
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0F172A;
+      border: 1px solid var(--border-strong);
+      padding: 5px 10px 5px 14px;
+      border-radius: 10px;
+    }
+
+    #timer-display {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+      min-width: 68px;
+      letter-spacing: 0.04em;
+      transition: color 0.25s ease;
+    }
+
+    #timer-display.warn { color: var(--amber); }
+    #timer-display.over { color: #FF4D4D; }
+
+    .nav-counter {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      min-width: 66px;
+      text-align: center;
+      color: #FFFFFF;
+    }
+
+    /* ================= MAIN 2-COLUMN LAYOUT ================= */
+    #main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      padding: 20px 22px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left Column: Current + Next Preview */
+    #left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .preview-card {
+      background: #F8FAFC;
+      color: #0F172A;
+      border-radius: 10px;
+      padding: 16px;
+      border-top: 4px solid var(--red);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .preview-card.dark-cover {
+      background: #0F172A;
+      color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-top: 4px solid var(--red);
+    }
+
+    .preview-kicker {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--red);
+      margin-bottom: 5px;
+    }
+
+    .preview-title {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .preview-points {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .preview-card.dark-cover .preview-points { color: #CBD5E1; }
+
+    .preview-points li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      line-height: 1.3;
+    }
+
+    .preview-points li::before {
+      content: "•";
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .preview-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 10px;
+    }
+
+    .p-chip {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: #E2E8F0;
+      color: #0F172A;
+    }
+
+    .preview-card.dark-cover .p-chip {
+      background: rgba(255,255,255,0.14);
+      color: #F8FAFC;
+    }
+
+    .next-card {
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .next-card:hover { background: var(--card-hover); border-color: var(--green); }
+
+    .next-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-top: 4px;
+    }
+
+    /* Quick Slide Jump Pills */
+    .slide-pills {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .s-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 0;
+      border-radius: 7px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .s-pill:hover { border-color: rgba(255,255,255,0.35); color: #FFFFFF; }
+    .s-pill.active { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+
+    /* Right Column: Oral Speech Area */
+    #right-col {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #speech-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.45);
+      flex-shrink: 0;
+    }
+
+    #speech-slide-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    #speech-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 26px 32px 36px;
+      font-size: 20px;
+      line-height: 1.72;
+      color: #E2E8F0;
+    }
+
+    #speech-body p {
+      margin-bottom: 18px;
+      max-width: 72ch;
+    }
+
+    /* Discrete Inline Badges inside Speech */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--sans);
+      font-size: 0.72em;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      vertical-align: middle;
+      margin-right: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-time {
+      background: var(--blue-soft);
+      color: #7DD3FC;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      margin-bottom: 14px;
+      display: inline-flex;
+    }
+
+    .badge-insist {
+      background: var(--amber-soft);
+      color: #FCD34D;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .badge-trans {
+      background: var(--green-soft);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .speech-trans-box {
+      margin-top: 22px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border-left: 4px solid var(--green);
+      color: #D1FAE5;
+    }
+
+    .speech-insist-box {
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 4px solid var(--amber);
+      color: #FEF3C7;
+    }
+
+    /* Scrollbar styling */
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOP TOOLBAR ================= -->
+  <header id="toolbar">
+    <div class="tb-group">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Présentateur &bull; Atelier 6</span>
+      </div>
+      <div id="conn-status" title="État de synchronisation avec index.html">
+        <span class="s-dot"></span>
+        <span id="conn-text">En attente de index.html</span>
+      </div>
+      <button class="btn btn-primary" id="btn-open-deck" title="Ouvrir index.html dans une nouvelle fenêtre">
+        &#8599; Ouvrir la présentation
+      </button>
+    </div>
+
+    <div class="tb-group">
+      <div class="timer-box" title="Compte à rebours (10 min théorie)">
+        <span id="timer-display">10:00</span>
+        <button class="btn btn-green" id="btn-timer-toggle">Démarrer</button>
+        <button class="btn" id="btn-timer-reset" title="Réinitialiser à 10:00">&#8634;</button>
+      </div>
+    </div>
+
+    <div class="tb-group">
+      <button class="btn" id="btn-font-down" title="Réduire la police du speech">A-</button>
+      <button class="btn" id="btn-font-up" title="Agrandir la police du speech">A+</button>
+      <button class="btn" id="btn-prev" title="Slide précédente (←)">&#8592; Préc.</button>
+      <span class="nav-counter" id="nav-counter">1 / 10</span>
+      <button class="btn" id="btn-next" title="Slide suivante (→ / Espace)">Suiv. &#8594;</button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN 2-COLUMN LAYOUT ================= -->
+  <main id="main">
+    <!-- Left Column -->
+    <aside id="left-col">
+      <div class="panel">
+        <div class="panel-label">
+          <span>Slide actuelle</span>
+          <span id="cur-slide-badge" style="font-family:var(--mono);color:#FFFFFF;">01 / 10</span>
+        </div>
+        <div class="preview-card" id="current-preview">
+          <div class="preview-kicker" id="prev-kicker"></div>
+          <div class="preview-title" id="prev-title"></div>
+          <ul class="preview-points" id="prev-points"></ul>
+          <div class="preview-chips" id="prev-chips"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label">
+          <span>Slide suivante</span>
+          <span id="next-slide-badge" style="font-family:var(--mono);">02 / 10</span>
+        </div>
+        <div class="next-card" id="next-preview" title="Cliquer pour avancer à cette slide">
+          <div style="font-size:11px;font-weight:700;color:#6EE7B7;text-transform:uppercase;letter-spacing:0.08em;">À venir</div>
+          <div class="next-title" id="next-title"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-label"><span>Accès rapide</span><span>1 &ndash; 10</span></div>
+        <div class="slide-pills" id="slide-pills"></div>
+      </div>
+    </aside>
+
+    <!-- Right Column -->
+    <section id="right-col">
+      <div id="speech-header">
+        <h1 id="speech-slide-title">Slide 1 — Page de garde</h1>
+        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">Flèches &larr; / &rarr; ou Espace</span>
+      </div>
+      <article id="speech-body"></article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const SLIDES_DATA = [
+        {
+          kicker: "Examen DBA Oracle • INFO5 UPF",
+          title: "Slide 1 — Page de garde",
+          isCover: true,
+          points: [
+            "Atelier 6 : Migration et Mise à Niveau",
+            "Concepts clés, stratégies & maîtrise des risques",
+            "Format 30 min max (Théorie + Pratique)"
+          ],
+          chips: ["Oracle 19c", "Oracle 23ai", "CIBLE VALID"],
+          time: "~0 min 45 s",
+          paragraphs: [
+            { type: "text", text: "Bonjour à tous, et merci de votre attention. Dans le cadre de l’examen DBA Oracle INFO5 à l’UPF, je vais vous présenter la partie théorique de l’Atelier 6 consacré à la Migration et à la Mise à Niveau de Base de Données Oracle." },
+            { type: "text", text: "Comme vous le voyez sur la partie droite, notre fil conducteur est simple : passer sereinement d’une base source comme Oracle 19c vers une cible moderne comme Oracle 23ai, tout en maîtrisant l’architecture et les risques. Nous disposons de dix minutes pour cette partie théorique avant de passer à la démonstration pratique, dans le respect du format de trente minutes." },
+            { type: "transition", text: "Pour commencer, voyons pourquoi une entreprise décide réellement de lancer une migration ou un upgrade." }
+          ]
+        },
+        {
+          kicker: "01 • Introduction",
+          title: "Slide 2 — Contexte & Enjeux Métier",
+          points: [
+            "Fin de support (End of Life) : risques & coûts",
+            "Sécurité & Performance : patchs CPU, SQL, IA",
+            "Évolution matérielle & Cloud (OCI)"
+          ],
+          chips: ["3 piliers", "Continuité", "ROI"],
+          time: "~1 min 00 s",
+          paragraphs: [
+            { type: "text", text: "Une mise à niveau ou une migration n’est jamais un simple caprice technique. Elle répond à trois piliers que vous voyez à l’écran." },
+            { type: "text", text: "Le premier pilier, en rouge, c’est la fin de support : continuer sur une version obsolète signifie la fin des correctifs Oracle, un surcoût important pour le support étendu, et un vrai risque lors des audits de conformité." },
+            { type: "text", text: "Le deuxième pilier, en vert, concerne la sécurité et la performance : on récupère les patchs critiques CPU, un optimiseur SQL plus rapide et des fonctionnalités récentes comme le JSON natif ou l’IA." },
+            { type: "text", text: "Enfin, le troisième pilier, c’est l’évolution matérielle et le Cloud : remplacer des serveurs vieillissants, migrer vers OCI et réduire le coût total de possession." },
+            { type: "insist", text: "Quel que soit le déclencheur, l’objectif du DBA reste toujours le même en bas de la slide : continuité de service, risque maîtrisé et performance garantie." },
+            { type: "transition", text: "Maintenant que le pourquoi est clair, distinguons proprement deux termes qu’on confond souvent : Upgrade et Migration." }
+          ]
+        },
+        {
+          kicker: "02 • Comparatif",
+          title: "Slide 3 — Upgrade vs Migration",
+          points: [
+            "Upgrade (In-Place) : même serveur, même OS",
+            "Migration : nouvel hôte, OS Linux ou Cloud OCI",
+            "Combiner les deux = complexité accrue"
+          ],
+          chips: ["ORACLE_HOME", "v19c → v23ai", "Cloud / OCI"],
+          time: "~1 min 00 s",
+          paragraphs: [
+            { type: "text", text: "Sur ce schéma comparatif côte à côte, la différence saute aux yeux." },
+            { type: "text", text: "À gauche, l’Upgrade, ou mise à niveau : on reste sur un serveur unique, avec le même OS, les mêmes datafiles et le même stockage. La flèche verte montre simplement le passage d’un ancien ORACLE_HOME vers un nouveau, par exemple de la 19c vers la 23ai. Le temps d’arrêt est donc généralement plus court." },
+            { type: "text", text: "À droite, la Migration : on change d’environnement. Comme l’indique la flèche rouge, on transfère les données d’un ancien serveur On-Premise vers un nouvel hôte, souvent un nouvel OS Linux ou le Cloud OCI." },
+            { type: "insist", text: "Retenez bien le bandeau du bas : combiner un changement d’infrastructure et un changement de version logicielle augmente fortement la complexité. Le rôle du DBA est de bien cadrer la distinction dès le départ, notamment sur le double ORACLE_HOME." },
+            { type: "transition", text: "Pour sécuriser ces opérations, voyons la méthode standard que tout DBA applique en cinq étapes." }
+          ]
+        },
+        {
+          kicker: "03 • Méthodologie",
+          title: "Slide 4 — Le Cycle de Vie en 5 Étapes",
+          points: [
+            "01. Audit & pré-vérification (AL32UTF8)",
+            "02. Sauvegarde (RMAN + Flashback GRP)",
+            "03. Exécution (AutoUpgrade / Data Pump / TTS)",
+            "04. Post-Upgrade (utlrp.sql, stats, SPM)",
+            "05. Validation (dba_registry = VALID)"
+          ],
+          chips: ["AL32UTF8", "RMAN", "Flashback", "SPM", "dba_registry"],
+          time: "~1 min 00 s",
+          paragraphs: [
+            { type: "text", text: "Voici le cycle de vie complet sous forme de timeline horizontale." },
+            { type: "text", text: "Première étape, l’Audit et la pré-vérification : sans toucher à la base source, on contrôle la compatibilité, l’encodage AL32UTF8 et l’espace disque." },
+            { type: "text", text: "Deuxième étape, la Sauvegarde : c’est notre assurance vie, avec un backup RMAN complet et un Guaranteed Restore Point Flashback, suivis d’un test de restauration." },
+            { type: "text", text: "Troisième étape, l’Exécution : c’est la bascule effective via AutoUpgrade, Data Pump ou Transportable Tablespaces, en surveillant les logs en temps réel." },
+            { type: "text", text: "Quatrième étape, le Post-Upgrade : on recompile les objets invalides avec utlrp.sql, on rafraîchit les statistiques et on sécurise les plans SQL avec SPM." },
+            { type: "text", text: "Cinquième étape, la Validation finale : on vérifie dba_registry, on passe les tests métiers et on ouvre la production." },
+            { type: "insist", text: "Notez l’encadré vert en bas : de l’étape deux à l’étape cinq, toute l’opération reste protégée par notre plan de rollback RMAN et Flashback." },
+            { type: "transition", text: "À l’étape trois, nous avons plusieurs outils possibles. Regardons la matrice qui permet de choisir la bonne stratégie en deux secondes." }
+          ]
+        },
+        {
+          kicker: "04 • Stratégies",
+          title: "Slide 5 — Les 4 Stratégies de Migration & Upgrade",
+          points: [
+            "AutoUpgrade : défaut Oracle (~80 % des cas)",
+            "Data Pump (expdp/impdp) : flexible, downtime élevé",
+            "Transportable TS (TTS) : gros volumes (To)",
+            "Zero Downtime : GoldenGate / Data Guard (SLA 24/7)"
+          ],
+          chips: ["AutoUpgrade", "expdp/impdp", "TTS", "SLA 24/7"],
+          time: "~1 min 15 s",
+          paragraphs: [
+            { type: "text", text: "Cette matrice compare les quatre grandes stratégies selon le volume, le downtime et la flexibilité." },
+            { type: "text", text: "Première ligne, AutoUpgrade : c’est l’outil automatisé recommandé par défaut par Oracle. Il gère du gigaoctet au téraoctet avec un temps d’arrêt moyen, mais impose de rester sur le même OS. Il couvre à lui seul environ quatre-vingts pour cent des mises à niveau courantes." },
+            { type: "text", text: "Deuxième ligne, Data Pump avec expdp et impdp : c’est une approche logique très flexible, idéale pour changer d’OS ou filtrer des données, mais sa jauge rouge rappelle un downtime élevé dès que le volume grossit." },
+            { type: "text", text: "Troisième ligne, Transportable Tablespaces, ou TTS : on copie directement les datafiles, ce qui permet de déplacer plusieurs téraoctets avec un temps d’arrêt faible." },
+            { type: "text", text: "Quatrième ligne, Zero Downtime avec GoldenGate ou Data Guard : la jauge verte montre une coupure quasi nulle, en quelques secondes. C’est la solution pour les systèmes critiques en SLA 24/7." },
+            { type: "insist", text: "En résumé, si le downtime est critique et le volume important, on s’oriente vers Zero Downtime ou TTS ; sinon, AutoUpgrade reste le réflexe numéro un." },
+            { type: "transition", text: "Avec les versions récentes d’Oracle, une autre architecture change complètement la donne : le Multitenant CDB et PDB." }
+          ]
+        },
+        {
+          kicker: "05 • Multitenant",
+          title: "Slide 6 — Architecture Multitenant (CDB / PDB)",
+          points: [
+            "Unplug/Plug PDB : manifest.xml + mêmes datafiles",
+            "CDB 19c → CDB 23ai : rapide, modulaire, isolé",
+            "Non-CDB supprimé dès Oracle 21c (conversion obligatoire)"
+          ],
+          chips: ["Unplug/Plug PDB", "manifest.xml", "noncdb_to_pdb.sql"],
+          time: "~1 min 05 s",
+          paragraphs: [
+            { type: "text", text: "Sur ce schéma à gauche, vous voyez le principe très élégant de la méthode Unplug/Plug PDB." },
+            { type: "text", text: "On prend une base pluggable, ici PDB_PROD, on la débranche d’une CDB 19c en générant un simple fichier descriptif manifest.xml. Les datafiles restent inchangés. Puis on la rebranche directement dans une CDB 23ai avec la commande CREATE PLUGGABLE DATABASE USING. C’est rapide, modulaire et totalement isolé." },
+            { type: "insist", text: "Et à droite, le bloc sombre rappelle un point clé de l’examen lié à l’Atelier 3 : l’architecture classique Non-CDB a été définitivement supprimée à partir d’Oracle 21c. La conversion Non-CDB vers PDB, via le script noncdb_to_pdb.sql ou automatiquement avec AutoUpgrade, est donc obligatoire vers la 21c et la 23ai." },
+            { type: "transition", text: "Avant de lancer la moindre commande d’upgrade, vérifions maintenant les chemins supportés et les prérequis techniques critiques." }
+          ]
+        },
+        {
+          kicker: "06 • Prérequis",
+          title: "Slide 7 — Chemins d’Upgrade & Prérequis Critiques",
+          points: [
+            "Direct Upgrade : 19c → 23ai (1 étape)",
+            "Indirect Upgrade : 11gR2 → 19c → 23ai (palier)",
+            "Encodage / Character Set : AL32UTF8",
+            "Double ORACLE_HOME : isolation binaire"
+          ],
+          chips: ["AL32UTF8", "NLS_CHARACTERSET", "ORACLE_HOME"],
+          time: "~1 min 00 s",
+          paragraphs: [
+            { type: "text", text: "En haut de la slide, deux chemins possibles. Le Direct Upgrade permet d’aller en une seule étape de la 19c vers la 23ai. En revanche, depuis une ancienne version comme la 11gR2, on est obligé de passer par un Indirect Upgrade avec un palier intermédiaire en 19c." },
+            { type: "text", text: "En bas, deux prérequis qu’un DBA ne néglige jamais." },
+            { type: "insist", text: "À gauche, l’encodage ou Character Set : il faut vérifier NLS_CHARACTERSET dans nls_database_parameters pour viser AL32UTF8, le standard Unicode d’Oracle, afin d’éviter toute troncature ou corruption de caractères." },
+            { type: "insist", text: "À droite, la gestion du double ORACLE_HOME : l’ancien binaire 19c et le nouveau binaire 23ai cohabitent dans deux répertoires séparés. Cette isolation binaire rend la bascule propre et sécurise le retour arrière." },
+            { type: "transition", text: "Justement, parlons maintenant du filet de sécurité indispensable si quelque chose tourne mal le jour J." }
+          ]
+        },
+        {
+          kicker: "07 • Sécurité & Rollback",
+          title: "Slide 8 — Filet de Sécurité & Plan de Rollback",
+          points: [
+            "RMAN Backup complet (+ ARCHIVELOG)",
+            "Guaranteed Restore Point (Flashback) : retour rapide",
+            "COMPATIBLE ↑ : point de non-retour irréversible"
+          ],
+          chips: ["RMAN", "Flashback", "COMPATIBLE"],
+          time: "~1 min 10 s",
+          paragraphs: [
+            { type: "text", text: "Ce diagramme en haut résume la stratégie zéro perte de données." },
+            { type: "text", text: "Sur le chemin normal, on commence toujours par un backup RMAN complet avec les archivelogs, puis on pose un Guaranteed Restore Point grâce à Oracle Flashback avant de lancer l’upgrade." },
+            { type: "text", text: "Si une anomalie apparaît pendant l’upgrade ou les tests, la flèche verte en pointillés montre notre filet de sécurité : un rollback instantané en quelques minutes via Flashback Database, sans avoir à restaurer des téraoctets de datafiles." },
+            { type: "insist", text: "Mais regardez bien le panneau rouge qui clignote à droite : le paramètre COMPATIBLE est le point de non-retour. Tant qu’on ne le relève pas, le retour arrière Flashback reste possible. Dès qu’on le monte en 23.0.0, le flashback est bloqué et le changement devient irréversible. C’est pourquoi on attend toujours une à deux semaines de production validée avant de le relever." },
+            { type: "transition", text: "Une fois l’upgrade terminé et la base ouverte, le travail du DBA n’est pas fini : il faut stabiliser et valider la performance." }
+          ]
+        },
+        {
+          kicker: "08 • Post-Upgrade",
+          title: "Slide 9 — Stabilité & Performance Post-Upgrade",
+          points: [
+            "Objets invalides (utlrp.sql) & stats (DBMS_STATS)",
+            "SQL Plan Management (SPM) anti-régression",
+            "Contrôle final : v$version & dba_registry = VALID"
+          ],
+          chips: ["utlrp.sql", "DBMS_STATS", "SPM", "v$version", "dba_registry"],
+          time: "~0 min 55 s",
+          paragraphs: [
+            { type: "text", text: "Trois réflexes post-upgrade sont présentés ici." },
+            { type: "text", text: "D’abord, les objets et les statistiques : on exécute utlrp.sql pour recompiler tous les objets invalides, puis on met à jour les statistiques système et dictionnaire via DBMS_STATS." },
+            { type: "insist", text: "Ensuite, la protection des requêtes avec SQL Plan Management, ou SPM : on capture les baselines avant l’upgrade pour bloquer toute régression de performance SQL et n’adopter les nouveaux plans d’exécution que de façon contrôlée." },
+            { type: "insist", text: "Enfin, la vérification finale en bas : deux requêtes SQL incontournables, SELECT sur v$version pour confirmer la nouvelle version, et SELECT sur dba_registry pour vérifier que tous les composants affichent bien le statut VALID." },
+            { type: "transition", text: "Pour conclure cette partie théorique, résumons les trois règles d’or à retenir avant de passer à la pratique." }
+          ]
+        },
+        {
+          kicker: "09 • Synthèse",
+          title: "Slide 10 — Conclusion & Transition vers la Pratique",
+          points: [
+            "01. Auditer & Répéter (AL32UTF8, clone)",
+            "02. Sécuriser le Rollback (RMAN, GRP, COMPATIBLE bas)",
+            "03. Stabiliser & Valider (SPM, dba_registry = VALID)",
+            "Suite : Démonstration pratique en direct"
+          ],
+          chips: ["30 min max", "Théorie ✓", "Pratique"],
+          time: "~0 min 50 s",
+          paragraphs: [
+            { type: "text", text: "Si vous ne devez retenir que trois règles d’or du DBA pour réussir une migration ou un upgrade, les voici à gauche :" },
+            { type: "text", text: "Un, auditer et répéter sur un clone : on vérifie l’encodage AL32UTF8 et les prérequis avant de toucher à la production." },
+            { type: "text", text: "Deux, sécuriser le rollback : backup RMAN, Guaranteed Restore Point Flashback, et on garde le paramètre COMPATIBLE bas tant que tout n’est pas validé." },
+            { type: "text", text: "Trois, stabiliser et valider : statistiques, SPM et contrôle de dba_registry à VALID." },
+            { type: "transition", text: "Comme l’indique le panneau de droite, la partie théorique est maintenant terminée dans le temps imparti. Passons immédiatement à la démonstration pratique en direct pour vérifier l’environnement ORACLE_HOME, exécuter la procédure et contrôler v$version et dba_registry. Je vous remercie." }
+          ]
+        }
+      ];
+
+      const total = SLIDES_DATA.length;
+      const syncChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('oracle-atelier6-sync') : null;
+      const STORAGE_KEY = 'oracle_atelier6_slide_index';
+      const PING_KEY = 'oracle_atelier6_ping';
+
+      let current = 0;
+      let fontSize = 20;
+      let lastPong = 0;
+
+      // Timer state (10:00 = 600s)
+      const INITIAL_SECONDS = 600;
+      let remaining = INITIAL_SECONDS;
+      let timerId = null;
+
+      // DOM elements
+      const connStatus = document.getElementById('conn-status');
+      const connText = document.getElementById('conn-text');
+      const navCounter = document.getElementById('nav-counter');
+      const curBadge = document.getElementById('cur-slide-badge');
+      const nextBadge = document.getElementById('next-slide-badge');
+      const prevCard = document.getElementById('current-preview');
+      const prevKicker = document.getElementById('prev-kicker');
+      const prevTitle = document.getElementById('prev-title');
+      const prevPoints = document.getElementById('prev-points');
+      const prevChips = document.getElementById('prev-chips');
+      const nextPreview = document.getElementById('next-preview');
+      const nextTitle = document.getElementById('next-title');
+      const pillsWrap = document.getElementById('slide-pills');
+      const speechTitle = document.getElementById('speech-slide-title');
+      const speechBody = document.getElementById('speech-body');
+      const timerDisplay = document.getElementById('timer-display');
+      const btnTimerToggle = document.getElementById('btn-timer-toggle');
+      const btnPrev = document.getElementById('btn-prev');
+      const btnNext = document.getElementById('btn-next');
+
+      function sendSync(payload) {
+        if (syncChannel) syncChannel.postMessage(payload);
+        try {
+          if (payload.type === 'slide-change') {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({ index: payload.index, total, ts: Date.now() }));
+          } else if (payload.type === 'ping') {
+            localStorage.setItem(PING_KEY, JSON.stringify({ type: 'ping', ts: Date.now() }));
+          }
+        } catch (_) {}
+      }
+
+      function markConnected() {
+        lastPong = Date.now();
+        connStatus.classList.add('connected');
+        connText.textContent = 'Connecté';
+      }
+
+      function checkConnection() {
+        if (Date.now() - lastPong > 4500) {
+          connStatus.classList.remove('connected');
+          connText.textContent = 'En attente de index.html';
+        }
+        sendSync({ type: 'ping', ts: Date.now() });
+      }
+
+      function buildPills() {
+        pillsWrap.innerHTML = '';
+        for (let i = 0; i < total; i++) {
+          const btn = document.createElement('button');
+          btn.className = 's-pill' + (i === current ? ' active' : '');
+          btn.textContent = String(i + 1).padStart(2, '0');
+          btn.addEventListener('click', () => goToSlide(i));
+          pillsWrap.appendChild(btn);
+        }
+      }
+
+      function renderSlide(idx) {
+        const d = SLIDES_DATA[idx];
+        const numStr = String(idx + 1).padStart(2, '0') + ' / ' + total;
+
+        navCounter.textContent = (idx + 1) + ' / ' + total;
+        curBadge.textContent = numStr;
+        btnPrev.disabled = idx === 0;
+        btnNext.disabled = idx === total - 1;
+
+        // Current Preview
+        prevCard.className = 'preview-card' + (d.isCover ? ' dark-cover' : '');
+        prevKicker.textContent = d.kicker;
+        prevTitle.textContent = d.title;
+        prevPoints.innerHTML = '';
+        d.points.forEach((pt) => {
+          const li = document.createElement('li');
+          li.textContent = pt;
+          prevPoints.appendChild(li);
+        });
+        prevChips.innerHTML = '';
+        d.chips.forEach((ch) => {
+          const sp = document.createElement('span');
+          sp.className = 'p-chip';
+          sp.textContent = ch;
+          prevChips.appendChild(sp);
+        });
+
+        // Next Preview
+        if (idx < total - 1) {
+          nextBadge.textContent = String(idx + 2).padStart(2, '0') + ' / ' + total;
+          nextTitle.textContent = SLIDES_DATA[idx + 1].title;
+          nextPreview.style.opacity = '1';
+          nextPreview.style.pointerEvents = 'auto';
+        } else {
+          nextBadge.textContent = 'FIN';
+          nextTitle.textContent = 'Passage à la démonstration pratique';
+          nextPreview.style.opacity = '0.7';
+          nextPreview.style.pointerEvents = 'none';
+        }
+
+        // Pills
+        pillsWrap.querySelectorAll('.s-pill').forEach((p, i) => {
+          p.classList.toggle('active', i === idx);
+        });
+
+        // Speech Panel
+        speechTitle.textContent = d.title;
+        speechBody.innerHTML = '';
+
+        const timeBadge = document.createElement('div');
+        timeBadge.className = 'badge badge-time';
+        timeBadge.textContent = '[Temps conseillé : ' + d.time + ']';
+        speechBody.appendChild(timeBadge);
+
+        d.paragraphs.forEach((para) => {
+          const p = document.createElement('p');
+          if (para.type === 'insist') {
+            p.className = 'speech-insist-box';
+            const b = document.createElement('span');
+            b.className = 'badge badge-insist';
+            b.textContent = '[Insister]';
+            p.appendChild(b);
+            p.appendChild(document.createTextNode(para.text));
+          } else if (para.type === 'transition') {
+            p.className = 'speech-trans-box';
+            const b = document.createElement('span');
+            b.className = 'badge badge-trans';
+            b.textContent = '[Transition]';
+            p.appendChild(b);
+            p.appendChild(document.createTextNode(para.text));
+          } else {
+            p.textContent = para.text;
+          }
+          speechBody.appendChild(p);
+        });
+
+        speechBody.scrollTop = 0;
+      }
+
+      function goToSlide(idx, fromSync) {
+        if (idx < 0) idx = 0;
+        if (idx >= total) idx = total - 1;
+        current = idx;
+        renderSlide(current);
+        if (!fromSync) sendSync({ type: 'slide-change', index: current, total });
+      }
+
+      // Timer helpers
+      function updateTimerUI() {
+        const abs = Math.abs(remaining);
+        const m = Math.floor(abs / 60);
+        const s = abs % 60;
+        timerDisplay.textContent = (remaining < 0 ? '-' : '') + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        timerDisplay.classList.toggle('warn', remaining > 0 && remaining <= 120);
+        timerDisplay.classList.toggle('over', remaining <= 0);
+      }
+
+      function toggleTimer() {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+          btnTimerToggle.textContent = 'Reprendre';
+        } else {
+          timerId = setInterval(() => {
+            remaining -= 1;
+            updateTimerUI();
+          }, 1000);
+          btnTimerToggle.textContent = 'Pause';
+        }
+      }
+
+      function resetTimer() {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        remaining = INITIAL_SECONDS;
+        updateTimerUI();
+        btnTimerToggle.textContent = 'Démarrer';
+      }
+
+      // Event bindings
+      btnPrev.addEventListener('click', () => goToSlide(current - 1));
+      btnNext.addEventListener('click', () => goToSlide(current + 1));
+      nextPreview.addEventListener('click', () => goToSlide(current + 1));
+      btnTimerToggle.addEventListener('click', toggleTimer);
+      document.getElementById('btn-timer-reset').addEventListener('click', resetTimer);
+
+      document.getElementById('btn-open-deck').addEventListener('click', () => {
+        const win = window.open('index.html', 'oracle_atelier6_presentation', 'width=1280,height=720');
+        if (win) win.focus();
+        setTimeout(() => sendSync({ type: 'ping', ts: Date.now() }), 500);
+        setTimeout(() => sendSync({ type: 'slide-change', index: current, total }), 900);
+      });
+
+      document.getElementById('btn-font-down').addEventListener('click', () => {
+        fontSize = Math.max(14, fontSize - 2);
+        speechBody.style.fontSize = fontSize + 'px';
+      });
+      document.getElementById('btn-font-up').addEventListener('click', () => {
+        fontSize = Math.min(34, fontSize + 2);
+        speechBody.style.fontSize = fontSize + 'px';
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+          e.preventDefault();
+          goToSlide(current + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          goToSlide(current - 1);
+        } else if (e.key === 'Home') {
+          goToSlide(0);
+        } else if (e.key === 'End') {
+          goToSlide(total - 1);
+        }
+      });
+
+      // Bidirectional sync listeners
+      if (syncChannel) {
+        syncChannel.addEventListener('message', (e) => {
+          if (!e.data) return;
+          if (e.data.type === 'pong') {
+            markConnected();
+            return;
+          }
+          if (e.data.type === 'slide-change' && typeof e.data.index === 'number') {
+            markConnected();
+            if (e.data.index !== current) goToSlide(e.data.index, true);
+          }
+        });
+      }
+
+      window.addEventListener('storage', (e) => {
+        if (!e.newValue) return;
+        try {
+          const data = JSON.parse(e.newValue);
+          if (e.key === PING_KEY && data.type === 'pong') {
+            markConnected();
+          } else if (e.key === STORAGE_KEY && typeof data.index === 'number') {
+            markConnected();
+            if (data.index !== current) goToSlide(data.index, true);
+          }
+        } catch (_) {}
+      });
+
+      // Init
+      buildPills();
+      renderSlide(0);
+      updateTimerUI();
+      checkConnection();
+      setInterval(checkConnection, 2000);
+    })();
+  </script>
+</body>
+</html>
