@@ -534,11 +534,11 @@
             "Concepts clés, stratégies & maîtrise des risques",
             "Format 30 min max (Théorie + Pratique)"
           ],
-          chips: ["Oracle 19c", "Oracle 23ai", "CIBLE VALID"],
+          chips: ["Oracle 19c", "Oracle 21c", "CIBLE VALID"],
           time: "~0 min 45 s",
           paragraphs: [
             { type: "text", text: "Bonjour à tous, et merci de votre attention. Dans le cadre de l’examen DBA Oracle INFO5 à l’UPF, je vais vous présenter la partie théorique de l’Atelier 6 consacré à la Migration et à la Mise à Niveau de Base de Données Oracle." },
-            { type: "text", text: "Comme vous le voyez sur la partie droite, notre fil conducteur est simple : passer sereinement d’une base source comme Oracle 19c vers une cible moderne comme Oracle 23ai, tout en maîtrisant l’architecture et les risques. Nous disposons de dix minutes pour cette partie théorique avant de passer à la démonstration pratique, dans le respect du format de trente minutes." },
+            { type: "text", text: "Comme vous le voyez sur la partie droite, notre fil conducteur est simple : passer sereinement d’une base source comme Oracle 19c vers une cible moderne comme Oracle 21c, tout en maîtrisant l’architecture et les risques. Nous disposons de dix minutes pour cette partie théorique avant de passer à la démonstration pratique, dans le respect du format de trente minutes." },
             { type: "transition", text: "Pour commencer, voyons pourquoi une entreprise décide réellement de lancer une migration ou un upgrade." }
           ]
         },
@@ -569,11 +569,11 @@
             "Migration : nouvel hôte, OS Linux ou Cloud OCI",
             "Combiner les deux = complexité accrue"
           ],
-          chips: ["ORACLE_HOME", "v19c → v23ai", "Cloud / OCI"],
+          chips: ["ORACLE_HOME", "v19c → v21c", "Cloud / OCI"],
           time: "~1 min 00 s",
           paragraphs: [
             { type: "text", text: "Sur ce schéma comparatif côte à côte, la différence saute aux yeux." },
-            { type: "text", text: "À gauche, l’Upgrade, ou mise à niveau : on reste sur un serveur unique, avec le même OS, les mêmes datafiles et le même stockage. La flèche verte montre simplement le passage d’un ancien ORACLE_HOME vers un nouveau, par exemple de la 19c vers la 23ai. Le temps d’arrêt est donc généralement plus court." },
+            { type: "text", text: "À gauche, l’Upgrade, ou mise à niveau : on reste sur un serveur unique, avec le même OS, les mêmes datafiles et le même stockage. La flèche verte montre simplement le passage d’un ancien ORACLE_HOME vers un nouveau, par exemple de la 19c vers la 21c. Le temps d’arrêt est donc généralement plus court." },
             { type: "text", text: "À droite, la Migration : on change d’environnement. Comme l’indique la flèche rouge, on transfère les données d’un ancien serveur On-Premise vers un nouvel hôte, souvent un nouvel OS Linux ou le Cloud OCI." },
             { type: "insist", text: "Retenez bien le bandeau du bas : combiner un changement d’infrastructure et un changement de version logicielle augmente fortement la complexité. Le rôle du DBA est de bien cadrer la distinction dès le départ, notamment sur le double ORACLE_HOME." },
             { type: "transition", text: "Pour sécuriser ces opérations, voyons la méthode standard que tout DBA applique en cinq étapes." }
@@ -628,14 +628,14 @@
           title: "Slide 6 — Architecture Multitenant (CDB / PDB)",
           points: [
             "Unplug/Plug PDB : manifest.xml + mêmes datafiles",
-            "CDB 19c → CDB 23ai : rapide, modulaire, isolé",
+            "CDB 19c → CDB 21c : rapide, modulaire, isolé",
             "Non-CDB supprimé dès Oracle 21c (conversion obligatoire)"
           ],
           chips: ["Unplug/Plug PDB", "manifest.xml", "noncdb_to_pdb.sql"],
           time: "~1 min 05 s",
           paragraphs: [
             { type: "text", text: "Sur ce schéma à gauche, vous voyez le principe très élégant de la méthode Unplug/Plug PDB." },
-            { type: "text", text: "On prend une base pluggable, ici PDB_PROD, on la débranche d’une CDB 19c en générant un simple fichier descriptif manifest.xml. Les datafiles restent inchangés. Puis on la rebranche directement dans une CDB 23ai avec la commande CREATE PLUGGABLE DATABASE USING. C’est rapide, modulaire et totalement isolé." },
+            { type: "text", text: "On prend une base pluggable, ici PDB_PROD, on la débranche d’une CDB 19c en générant un simple fichier descriptif manifest.xml. Les datafiles restent inchangés. Puis on la rebranche directement dans une CDB 21c avec la commande CREATE PLUGGABLE DATABASE USING. C’est rapide, modulaire et totalement isolé." },
             { type: "insist", text: "Et à droite, le bloc sombre rappelle un point clé de l’examen lié à l’Atelier 3 : l’architecture classique Non-CDB a été définitivement supprimée à partir d’Oracle 21c. La conversion Non-CDB vers PDB, via le script noncdb_to_pdb.sql ou automatiquement avec AutoUpgrade, est donc obligatoire vers la 21c et la 23ai." },
             { type: "transition", text: "Avant de lancer la moindre commande d’upgrade, vérifions maintenant les chemins supportés et les prérequis techniques critiques." }
           ]
@@ -644,18 +644,18 @@
           kicker: "06 • Prérequis",
           title: "Slide 7 — Chemins d’Upgrade & Prérequis Critiques",
           points: [
-            "Direct Upgrade : 19c → 23ai (1 étape)",
-            "Indirect Upgrade : 11gR2 → 19c → 23ai (palier)",
+            "Direct Upgrade : 19c → 21c (1 étape)",
+            "Indirect Upgrade : 11gR2 → 19c → 21c (palier)",
             "Encodage / Character Set : AL32UTF8",
             "Double ORACLE_HOME : isolation binaire"
           ],
           chips: ["AL32UTF8", "NLS_CHARACTERSET", "ORACLE_HOME"],
           time: "~1 min 00 s",
           paragraphs: [
-            { type: "text", text: "En haut de la slide, deux chemins possibles. Le Direct Upgrade permet d’aller en une seule étape de la 19c vers la 23ai. En revanche, depuis une ancienne version comme la 11gR2, on est obligé de passer par un Indirect Upgrade avec un palier intermédiaire en 19c." },
+            { type: "text", text: "En haut de la slide, deux chemins possibles. Le Direct Upgrade permet d’aller en une seule étape de la 19c vers la 21c. En revanche, depuis une ancienne version comme la 11gR2, on est obligé de passer par un Indirect Upgrade avec un palier intermédiaire en 19c." },
             { type: "text", text: "En bas, deux prérequis qu’un DBA ne néglige jamais." },
             { type: "insist", text: "À gauche, l’encodage ou Character Set : il faut vérifier NLS_CHARACTERSET dans nls_database_parameters pour viser AL32UTF8, le standard Unicode d’Oracle, afin d’éviter toute troncature ou corruption de caractères." },
-            { type: "insist", text: "À droite, la gestion du double ORACLE_HOME : l’ancien binaire 19c et le nouveau binaire 23ai cohabitent dans deux répertoires séparés. Cette isolation binaire rend la bascule propre et sécurise le retour arrière." },
+            { type: "insist", text: "À droite, la gestion du double ORACLE_HOME : l’ancien binaire 19c et le nouveau binaire 21c cohabitent dans deux répertoires séparés. Cette isolation binaire rend la bascule propre et sécurise le retour arrière." },
             { type: "transition", text: "Justement, parlons maintenant du filet de sécurité indispensable si quelque chose tourne mal le jour J." }
           ]
         },
@@ -673,7 +673,7 @@
             { type: "text", text: "Ce diagramme en haut résume la stratégie zéro perte de données." },
             { type: "text", text: "Sur le chemin normal, on commence toujours par un backup RMAN complet avec les archivelogs, puis on pose un Guaranteed Restore Point grâce à Oracle Flashback avant de lancer l’upgrade." },
             { type: "text", text: "Si une anomalie apparaît pendant l’upgrade ou les tests, la flèche verte en pointillés montre notre filet de sécurité : un rollback instantané en quelques minutes via Flashback Database, sans avoir à restaurer des téraoctets de datafiles." },
-            { type: "insist", text: "Mais regardez bien le panneau rouge qui clignote à droite : le paramètre COMPATIBLE est le point de non-retour. Tant qu’on ne le relève pas, le retour arrière Flashback reste possible. Dès qu’on le monte en 23.0.0, le flashback est bloqué et le changement devient irréversible. C’est pourquoi on attend toujours une à deux semaines de production validée avant de le relever." },
+            { type: "insist", text: "Mais regardez bien le panneau rouge qui clignote à droite : le paramètre COMPATIBLE est le point de non-retour. Tant qu’on ne le relève pas, le retour arrière Flashback reste possible. Dès qu’on le monte en 21.0.0, le flashback est bloqué et le changement devient irréversible. C’est pourquoi on attend toujours une à deux semaines de production validée avant de le relever." },
             { type: "transition", text: "Une fois l’upgrade terminé et la base ouverte, le travail du DBA n’est pas fini : il faut stabiliser et valider la performance." }
           ]
         },

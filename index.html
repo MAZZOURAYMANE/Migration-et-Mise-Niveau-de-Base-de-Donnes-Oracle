@@ -1556,7 +1556,7 @@
 
       <div class="cover-right">
         <div class="cover-grid-bg"></div>
-        <div class="cover-flow-stage reveal d4" aria-label="Flux de mise à niveau Oracle 19c vers Oracle 23ai">
+        <div class="cover-flow-stage reveal d4" aria-label="Flux de mise à niveau Oracle 19c vers Oracle 21c">
           <!-- Left Cylinder: Oracle 19c (Source) -->
           <div class="db-node">
             <svg width="96" height="106" viewBox="0 0 96 106">
@@ -1594,7 +1594,7 @@
             </svg>
           </div>
 
-          <!-- Right Cylinder: Oracle 23ai (VALID) -->
+          <!-- Right Cylinder: Oracle 21c (VALID) -->
           <div class="db-node target">
             <svg width="96" height="106" viewBox="0 0 96 106" style="filter: drop-shadow(0 0 14px rgba(16,185,129,0.35));">
               <defs>
@@ -1610,7 +1610,7 @@
               <path d="M8,66 C8,76 26,84 48,84 C70,84 88,76 88,66" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.5"/>
             </svg>
             <div class="db-label">
-              Oracle 23ai<br>
+              Oracle 21c<br>
               <span class="db-sublabel valid">(VALID)</span>
             </div>
           </div>
@@ -1732,7 +1732,7 @@
 
                 <!-- New Home -->
                 <rect x="280" y="48" width="136" height="62" rx="10" fill="#ECFDF5" stroke="#10B981" stroke-width="2.2"/>
-                <text x="348" y="75" text-anchor="middle" fill="#065F46" font-family="Consolas,monospace" font-size="18" font-weight="800">v23ai</text>
+                <text x="348" y="75" text-anchor="middle" fill="#065F46" font-family="Consolas,monospace" font-size="18" font-weight="800">v21c</text>
                 <text x="348" y="96" text-anchor="middle" fill="#059669" font-size="10.5" font-weight="700">ORACLE_HOME 2</text>
 
                 <text x="230" y="128" text-anchor="middle" fill="#64748B" font-size="11" font-weight="700">Mêmes datafiles &bull; Même stockage</text>
@@ -2065,7 +2065,7 @@
                 </div>
 
                 <div class="cdb3d dst">
-                  <div class="cdb3d-head">CDB 23ai</div>
+                  <div class="cdb3d-head">CDB 21c</div>
                   <div class="cdb3d-root">CDB$ROOT</div>
                   <div class="cdb3d-slot" style="border-color:rgba(16,185,129,0.7);color:#059669;">CIBLE PLUG</div>
                 </div>
@@ -2150,7 +2150,7 @@
             <div class="path-flow">
               <div class="ver-node">19c</div>
               <div class="path-arrow"></div>
-              <div class="ver-node target">23ai</div>
+              <div class="ver-node target">21c</div>
             </div>
           </div>
 
@@ -2164,7 +2164,7 @@
               <div class="path-arrow dash"></div>
               <div class="ver-node hop">19c</div>
               <div class="path-arrow"></div>
-              <div class="ver-node target">23ai</div>
+              <div class="ver-node target">21c</div>
             </div>
           </div>
         </div>
@@ -2201,7 +2201,7 @@
                 <span>ANCIEN</span>
               </div>
               <div class="home-box home-new">
-                <span>/u01/app/oracle/product/23ai</span>
+                <span>/u01/app/oracle/product/21c</span>
                 <span>NOUVEAU</span>
               </div>
             </div>
@@ -2235,7 +2235,7 @@
             <span class="gate3d-badge" id="gate3d-badge">&#8634; Flashback Possible</span>
           </div>
           <button class="btn-mini-3d" id="btn-toggle-compatible" type="button">
-            Simuler COMPATIBLE = '23.0.0'
+            Simuler COMPATIBLE = '21.0.0'
           </button>
         </div>
 
@@ -2433,7 +2433,7 @@
             </div>
             <div class="code-snippet" style="background:#7F1D1D;">
               <span style="color:#FECACA;">-- Seulement après tests OK :</span><br>
-              COMPATIBLE = '23.0.0'
+              COMPATIBLE = '21.0.0'
             </div>
           </div>
         </div>
@@ -2731,7 +2731,7 @@
           gateBadge.innerHTML = '&#8634; Flashback Possible';
           if (rbPillText) rbPillText.textContent = '↺ ROLLBACK INSTANTANÉ';
           if (rbPillSub) rbPillSub.textContent = '(Flashback GRP)';
-          btnToggleCompat.textContent = "Simuler COMPATIBLE = '23.0.0'";
+          btnToggleCompat.textContent = "Simuler COMPATIBLE = '21.0.0'";
         }
       });
     }
