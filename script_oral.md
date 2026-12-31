@@ -10,6 +10,8 @@
 
 **[Temps conseillé : ~0 min 45 s]**
 
+> **💡 Image à retenir :** Passer d'une voiture fiable à un modèle nouvelle génération sans interrompre le trajet.
+
 Bonjour à tous, et merci de votre attention. Dans le cadre de l’examen DBA Oracle INFO5 à l’UPF, je vais vous présenter la partie théorique de l’Atelier 6 consacré à la Migration et à la Mise à Niveau de Base de Données Oracle.
 
 Comme vous le voyez sur la partie droite, notre fil conducteur est simple : passer sereinement d’une base source comme Oracle 19c vers une cible moderne comme Oracle 21c, tout en maîtrisant l’architecture et les risques. Nous disposons de dix minutes pour cette partie théorique avant de passer à la démonstration pratique, dans le respect du format de trente minutes.
@@ -21,6 +23,8 @@ Comme vous le voyez sur la partie droite, notre fil conducteur est simple : pass
 ## Slide 2 — Contexte & Enjeux Métier
 
 **[Temps conseillé : ~1 min 00 s]**
+
+> **💡 Image à retenir :** Une voiture qui n'a plus de pièces de rechange chez le constructeur (End of Life) : il faut changer avant la panne ou la faille de sécurité.
 
 Une mise à niveau ou une migration n’est jamais un simple caprice technique. Elle répond à trois piliers que vous voyez à l’écran.
 
@@ -40,6 +44,8 @@ Enfin, le troisième pilier, c’est l’évolution matérielle et le Cloud : re
 
 **[Temps conseillé : ~1 min 00 s]**
 
+> **💡 Image à retenir :** Rénover sa cuisine en restant chez soi (Upgrade) vs Déménager ses meubles dans une nouvelle maison (Migration).
+
 Sur ce schéma comparatif côte à côte, la différence saute aux yeux.
 
 À gauche, l’Upgrade, ou mise à niveau : on reste sur un serveur unique, avec le même OS, les mêmes datafiles et le même stockage. La flèche verte montre simplement le passage d’un ancien ORACLE_HOME vers un nouveau, par exemple de la 19c vers la 21c. Le temps d’arrêt est donc généralement plus court.
@@ -55,6 +61,8 @@ Sur ce schéma comparatif côte à côte, la différence saute aux yeux.
 ## Slide 4 — Le Cycle de Vie en 5 Étapes
 
 **[Temps conseillé : ~1 min 00 s]**
+
+> **💡 Image à retenir :** Une opération chirurgicale : analyses (Audit), poche de sang de secours (Backup), opération (Exécution), réveil (Post-upgrade) et feu vert du médecin (Validation).
 
 Voici le cycle de vie complet sous forme de timeline horizontale.
 
@@ -78,6 +86,8 @@ Cinquième étape, la Validation finale : on vérifie dba_registry, on passe les
 
 **[Temps conseillé : ~1 min 15 s]**
 
+> **💡 Image à retenir :** 4 façons de déménager un immeuble : clé en main (AutoUpgrade), par cartons (Data Pump), par camion-grue (TTS), ou par immeuble clone synchronisé en direct (GoldenGate / Data Guard).
+
 Cette matrice compare les quatre grandes stratégies selon le volume, le downtime et la flexibilité.
 
 Première ligne, AutoUpgrade : c’est l’outil automatisé recommandé par défaut par Oracle. Il gère du gigaoctet au téraoctet avec un temps d’arrêt moyen, mais impose de rester sur le même OS. Il couvre à lui seul environ quatre-vingts pour cent des mises à niveau courantes.
@@ -98,6 +108,8 @@ Quatrième ligne, Zero Downtime avec GoldenGate ou Data Guard : la jauge verte m
 
 **[Temps conseillé : ~1 min 05 s]**
 
+> **💡 Image à retenir :** Une clé USB (PDB) qu'on éjecte de l'ancien PC (Unplug de CDB 19c) pour la brancher dans le nouveau (Plug dans CDB 21c).
+
 Sur ce schéma à gauche, vous voyez le principe très élégant de la méthode Unplug/Plug PDB.
 
 On prend une base pluggable, ici PDB_PROD, on la débranche d’une CDB 19c en générant un simple fichier descriptif manifest.xml. Les datafiles restent inchangés. Puis on la rebranche directement dans une CDB 21c avec la commande CREATE PLUGGABLE DATABASE USING. C’est rapide, modulaire et totalement isolé.
@@ -111,6 +123,8 @@ On prend une base pluggable, ici PDB_PROD, on la débranche d’une CDB 19c en g
 ## Slide 7 — Chemins d’Upgrade & Prérequis Critiques
 
 **[Temps conseillé : ~1 min 00 s]**
+
+> **💡 Image à retenir :** Un vol direct (19c → 21c) contre un vol avec escale obligatoire (11gR2 → 19c → 21c) — et garder ses anciennes chaussures dans le placard (double ORACLE_HOME).
 
 En haut de la slide, deux chemins possibles. Le Direct Upgrade permet d’aller en une seule étape de la 19c vers la 21c. En revanche, depuis une ancienne version comme la 11gR2, on est obligé de passer par un Indirect Upgrade avec un palier intermédiaire en 19c.
 
@@ -128,6 +142,8 @@ En bas, deux prérequis qu’un DBA ne néglige jamais.
 
 **[Temps conseillé : ~1 min 10 s]**
 
+> **💡 Image à retenir :** Sauvegarder avant un boss de jeu vidéo : Flashback est le bouton 'Charger la partie', et monter COMPATIBLE revient à écraser définitivement sa vieille sauvegarde.
+
 Ce diagramme en haut résume la stratégie zéro perte de données.
 
 Sur le chemin normal, on commence toujours par un backup RMAN complet avec les archivelogs, puis on pose un Guaranteed Restore Point grâce à Oracle Flashback avant de lancer l’upgrade.
@@ -144,6 +160,8 @@ Si une anomalie apparaît pendant l’upgrade ou les tests, la flèche verte en 
 
 **[Temps conseillé : ~0 min 55 s]**
 
+> **💡 Image à retenir :** Un GPS qui garde en mémoire ton ancien itinéraire rapide (SPM), un mécanicien qui resserre les vis (utlrp.sql), et le tableau de bord tout au vert (dba_registry = VALID).
+
 Trois réflexes post-upgrade sont présentés ici.
 
 D’abord, les objets et les statistiques : on exécute utlrp.sql pour recompiler tous les objets invalides, puis on met à jour les statistiques système et dictionnaire via DBMS_STATS.
@@ -159,6 +177,8 @@ D’abord, les objets et les statistiques : on exécute utlrp.sql pour recompile
 ## Slide 10 — Conclusion & Transition vers la Pratique
 
 **[Temps conseillé : ~0 min 50 s]**
+
+> **💡 Image à retenir :** Un bon DBA ne parie jamais sur la chance : il prépare son parachute avant de sauter, puis il vérifie ses instruments à l'atterrissage.
 
 Si vous ne devez retenir que trois règles d’or du DBA pour réussir une migration ou un upgrade, les voici à gauche :
 

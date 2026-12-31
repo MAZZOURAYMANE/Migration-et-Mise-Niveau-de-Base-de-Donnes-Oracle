@@ -419,6 +419,24 @@
       border: 1px solid rgba(16, 185, 129, 0.4);
     }
 
+    .speech-image-box {
+      margin-bottom: 18px;
+      padding: 13px 18px;
+      border-radius: 10px;
+      background: rgba(139, 92, 246, 0.12);
+      border-left: 4px solid #A78BFA;
+      color: #EDE9FE;
+      font-size: 0.92em;
+      line-height: 1.55;
+      max-width: 72ch;
+    }
+
+    .badge-image {
+      background: rgba(139, 92, 246, 0.24);
+      color: #DDD6FE;
+      border: 1px solid rgba(167, 139, 250, 0.45);
+    }
+
     .speech-trans-box {
       margin-top: 22px;
       padding: 14px 18px;
@@ -441,6 +459,86 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.42); }
+
+    /* ================= INLINE SCRIPT EDITOR ================= */
+    #speech-editor {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 26px;
+      overflow-y: auto;
+      background: #0F172A;
+    }
+
+    #speech-editor.open {
+      display: flex;
+    }
+
+    .ed-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ed-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ed-hint {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: #7DD3FC;
+    }
+
+    .ed-input, .ed-textarea {
+      width: 100%;
+      background: #1E293B;
+      color: #F8FAFC;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      outline: none;
+      transition: border-color 150ms ease;
+    }
+
+    .ed-input:focus, .ed-textarea:focus {
+      border-color: var(--blue);
+    }
+
+    .ed-textarea {
+      resize: vertical;
+      min-height: 210px;
+    }
+
+    .ed-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 6px;
+    }
+
+    .ed-status {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #6EE7B7;
+      opacity: 0;
+      transition: opacity 250ms ease;
+    }
+    .ed-status.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -516,9 +614,37 @@
     <section id="right-col">
       <div id="speech-header">
         <h1 id="speech-slide-title">Slide 1 — Page de garde</h1>
-        <span style="font-size:12.5px;color:var(--muted);font-weight:600;">Flèches &larr; / &rarr; ou Espace</span>
+        <div class="tb-group">
+          <span class="ed-status" id="ed-status">&#10003; Enregistré</span>
+          <button class="btn" id="btn-edit-slide" title="Modifier le texte de cette slide">&#9998; Éditer</button>
+          <button class="btn" id="btn-export-md" title="Télécharger script_oral.md à jour">&#8615; .md</button>
+        </div>
       </div>
       <article id="speech-body"></article>
+      <div id="speech-editor">
+        <div class="ed-field">
+          <label class="ed-label" for="ed-time">Temps conseillé</label>
+          <input class="ed-input" id="ed-time" type="text" placeholder="~1 min 00 s" />
+        </div>
+        <div class="ed-field">
+          <label class="ed-label" for="ed-image">&#128161; Image à retenir</label>
+          <input class="ed-input" id="ed-image" type="text" />
+        </div>
+        <div class="ed-field" style="flex:1;">
+          <label class="ed-label" for="ed-paragraphs">
+            <span>Paragraphes du speech</span>
+            <span class="ed-hint">Séparez par une ligne vide &bull; Préfixez par [Insister] ou [Transition]</span>
+          </label>
+          <textarea class="ed-textarea" id="ed-paragraphs" style="flex:1;"></textarea>
+        </div>
+        <div class="ed-actions">
+          <button class="btn" id="btn-ed-reset" title="Revenir au texte d'origine pour cette slide">&#8634; Réinitialiser</button>
+          <div class="tb-group">
+            <button class="btn" id="btn-ed-cancel">Annuler</button>
+            <button class="btn btn-green" id="btn-ed-save">&#128190; Enregistrer</button>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -536,6 +662,7 @@
           ],
           chips: ["Oracle 19c", "Oracle 21c", "CIBLE VALID"],
           time: "~0 min 45 s",
+          image: "Passer d'une voiture fiable à un modèle nouvelle génération sans interrompre le trajet.",
           paragraphs: [
             { type: "text", text: "Bonjour à tous, et merci de votre attention. Dans le cadre de l’examen DBA Oracle INFO5 à l’UPF, je vais vous présenter la partie théorique de l’Atelier 6 consacré à la Migration et à la Mise à Niveau de Base de Données Oracle." },
             { type: "text", text: "Comme vous le voyez sur la partie droite, notre fil conducteur est simple : passer sereinement d’une base source comme Oracle 19c vers une cible moderne comme Oracle 21c, tout en maîtrisant l’architecture et les risques. Nous disposons de dix minutes pour cette partie théorique avant de passer à la démonstration pratique, dans le respect du format de trente minutes." },
@@ -552,6 +679,7 @@
           ],
           chips: ["3 piliers", "Continuité", "ROI"],
           time: "~1 min 00 s",
+          image: "Une voiture qui n'a plus de pièces de rechange chez le constructeur (End of Life) : il faut changer avant la panne ou la faille de sécurité.",
           paragraphs: [
             { type: "text", text: "Une mise à niveau ou une migration n’est jamais un simple caprice technique. Elle répond à trois piliers que vous voyez à l’écran." },
             { type: "text", text: "Le premier pilier, en rouge, c’est la fin de support : continuer sur une version obsolète signifie la fin des correctifs Oracle, un surcoût important pour le support étendu, et un vrai risque lors des audits de conformité." },
@@ -571,6 +699,7 @@
           ],
           chips: ["ORACLE_HOME", "v19c → v21c", "Cloud / OCI"],
           time: "~1 min 00 s",
+          image: "Rénover sa cuisine en restant chez soi (Upgrade) vs Déménager ses meubles dans une nouvelle maison (Migration).",
           paragraphs: [
             { type: "text", text: "Sur ce schéma comparatif côte à côte, la différence saute aux yeux." },
             { type: "text", text: "À gauche, l’Upgrade, ou mise à niveau : on reste sur un serveur unique, avec le même OS, les mêmes datafiles et le même stockage. La flèche verte montre simplement le passage d’un ancien ORACLE_HOME vers un nouveau, par exemple de la 19c vers la 21c. Le temps d’arrêt est donc généralement plus court." },
@@ -591,6 +720,7 @@
           ],
           chips: ["AL32UTF8", "RMAN", "Flashback", "SPM", "dba_registry"],
           time: "~1 min 00 s",
+          image: "Une opération chirurgicale : analyses (Audit), poche de sang de secours (Backup), opération (Exécution), réveil (Post-upgrade) et feu vert du médecin (Validation).",
           paragraphs: [
             { type: "text", text: "Voici le cycle de vie complet sous forme de timeline horizontale." },
             { type: "text", text: "Première étape, l’Audit et la pré-vérification : sans toucher à la base source, on contrôle la compatibilité, l’encodage AL32UTF8 et l’espace disque." },
@@ -613,6 +743,7 @@
           ],
           chips: ["AutoUpgrade", "expdp/impdp", "TTS", "SLA 24/7"],
           time: "~1 min 15 s",
+          image: "4 façons de déménager un immeuble : clé en main (AutoUpgrade), par cartons (Data Pump), par camion-grue (TTS), ou par immeuble clone synchronisé en direct (GoldenGate / Data Guard).",
           paragraphs: [
             { type: "text", text: "Cette matrice compare les quatre grandes stratégies selon le volume, le downtime et la flexibilité." },
             { type: "text", text: "Première ligne, AutoUpgrade : c’est l’outil automatisé recommandé par défaut par Oracle. Il gère du gigaoctet au téraoctet avec un temps d’arrêt moyen, mais impose de rester sur le même OS. Il couvre à lui seul environ quatre-vingts pour cent des mises à niveau courantes." },
@@ -633,6 +764,7 @@
           ],
           chips: ["Unplug/Plug PDB", "manifest.xml", "noncdb_to_pdb.sql"],
           time: "~1 min 05 s",
+          image: "Une clé USB (PDB) qu'on éjecte de l'ancien PC (Unplug de CDB 19c) pour la brancher dans le nouveau (Plug dans CDB 21c).",
           paragraphs: [
             { type: "text", text: "Sur ce schéma à gauche, vous voyez le principe très élégant de la méthode Unplug/Plug PDB." },
             { type: "text", text: "On prend une base pluggable, ici PDB_PROD, on la débranche d’une CDB 19c en générant un simple fichier descriptif manifest.xml. Les datafiles restent inchangés. Puis on la rebranche directement dans une CDB 21c avec la commande CREATE PLUGGABLE DATABASE USING. C’est rapide, modulaire et totalement isolé." },
@@ -651,6 +783,7 @@
           ],
           chips: ["AL32UTF8", "NLS_CHARACTERSET", "ORACLE_HOME"],
           time: "~1 min 00 s",
+          image: "Un vol direct (19c → 21c) contre un vol avec escale obligatoire (11gR2 → 19c → 21c) — et garder ses anciennes chaussures dans le placard (double ORACLE_HOME).",
           paragraphs: [
             { type: "text", text: "En haut de la slide, deux chemins possibles. Le Direct Upgrade permet d’aller en une seule étape de la 19c vers la 21c. En revanche, depuis une ancienne version comme la 11gR2, on est obligé de passer par un Indirect Upgrade avec un palier intermédiaire en 19c." },
             { type: "text", text: "En bas, deux prérequis qu’un DBA ne néglige jamais." },
@@ -669,6 +802,7 @@
           ],
           chips: ["RMAN", "Flashback", "COMPATIBLE"],
           time: "~1 min 10 s",
+          image: "Sauvegarder avant un boss de jeu vidéo : Flashback est le bouton 'Charger la partie', et monter COMPATIBLE revient à écraser définitivement sa vieille sauvegarde.",
           paragraphs: [
             { type: "text", text: "Ce diagramme en haut résume la stratégie zéro perte de données." },
             { type: "text", text: "Sur le chemin normal, on commence toujours par un backup RMAN complet avec les archivelogs, puis on pose un Guaranteed Restore Point grâce à Oracle Flashback avant de lancer l’upgrade." },
@@ -687,6 +821,7 @@
           ],
           chips: ["utlrp.sql", "DBMS_STATS", "SPM", "v$version", "dba_registry"],
           time: "~0 min 55 s",
+          image: "Un GPS qui garde en mémoire ton ancien itinéraire rapide (SPM), un mécanicien qui resserre les vis (utlrp.sql), et le tableau de bord tout au vert (dba_registry = VALID).",
           paragraphs: [
             { type: "text", text: "Trois réflexes post-upgrade sont présentés ici." },
             { type: "text", text: "D’abord, les objets et les statistiques : on exécute utlrp.sql pour recompiler tous les objets invalides, puis on met à jour les statistiques système et dictionnaire via DBMS_STATS." },
@@ -706,6 +841,7 @@
           ],
           chips: ["30 min max", "Théorie ✓", "Pratique"],
           time: "~0 min 50 s",
+          image: "Un bon DBA ne parie jamais sur la chance : il prépare son parachute avant de sauter, puis il vérifie ses instruments à l'atterrissage.",
           paragraphs: [
             { type: "text", text: "Si vous ne devez retenir que trois règles d’or du DBA pour réussir une migration ou un upgrade, les voici à gauche :" },
             { type: "text", text: "Un, auditer et répéter sur un clone : on vérifie l’encodage AL32UTF8 et les prérequis avant de toucher à la production." },
@@ -841,6 +977,17 @@
         timeBadge.textContent = '[Temps conseillé : ' + d.time + ']';
         speechBody.appendChild(timeBadge);
 
+        if (d.image) {
+          const imgBox = document.createElement('div');
+          imgBox.className = 'speech-image-box';
+          const imgBadge = document.createElement('span');
+          imgBadge.className = 'badge badge-image';
+          imgBadge.textContent = '💡 Image à retenir';
+          imgBox.appendChild(imgBadge);
+          imgBox.appendChild(document.createTextNode(d.image));
+          speechBody.appendChild(imgBox);
+        }
+
         d.paragraphs.forEach((para) => {
           const p = document.createElement('p');
           if (para.type === 'insist') {
@@ -869,10 +1016,135 @@
       function goToSlide(idx, fromSync) {
         if (idx < 0) idx = 0;
         if (idx >= total) idx = total - 1;
+        closeEditor();
         current = idx;
         renderSlide(current);
         if (!fromSync) sendSync({ type: 'slide-change', index: current, total });
       }
+
+      // ================= INLINE EDITOR LOGIC =================
+      const NOTES_STORAGE_KEY = 'oracle_atelier6_custom_notes';
+      const DEFAULT_SLIDES = JSON.parse(JSON.stringify(SLIDES_DATA));
+      const speechEditor = document.getElementById('speech-editor');
+      const edTime = document.getElementById('ed-time');
+      const edImage = document.getElementById('ed-image');
+      const edParagraphs = document.getElementById('ed-paragraphs');
+      const edStatus = document.getElementById('ed-status');
+      const btnEditSlide = document.getElementById('btn-edit-slide');
+
+      function loadCustomNotes() {
+        try {
+          const raw = localStorage.getItem(NOTES_STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          Object.keys(saved).forEach((k) => {
+            const i = parseInt(k, 10);
+            if (!Number.isNaN(i) && SLIDES_DATA[i]) {
+              if (typeof saved[k].time === 'string') SLIDES_DATA[i].time = saved[k].time;
+              if (typeof saved[k].image === 'string') SLIDES_DATA[i].image = saved[k].image;
+              if (Array.isArray(saved[k].paragraphs)) SLIDES_DATA[i].paragraphs = saved[k].paragraphs;
+            }
+          });
+        } catch (_) {}
+      }
+
+      function persistCustomNotes() {
+        try {
+          const payload = {};
+          SLIDES_DATA.forEach((s, i) => {
+            payload[i] = { time: s.time, image: s.image, paragraphs: s.paragraphs };
+          });
+          localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function openEditor() {
+        const d = SLIDES_DATA[current];
+        edTime.value = d.time || '';
+        edImage.value = d.image || '';
+        edParagraphs.value = d.paragraphs.map((p) => {
+          if (p.type === 'insist') return '[Insister] ' + p.text;
+          if (p.type === 'transition') return '[Transition] ' + p.text;
+          return p.text;
+        }).join('\n\n');
+        speechBody.style.display = 'none';
+        speechEditor.classList.add('open');
+        btnEditSlide.textContent = 'Fermer';
+      }
+
+      function closeEditor() {
+        speechEditor.classList.remove('open');
+        speechBody.style.display = '';
+        btnEditSlide.innerHTML = '&#9998; Éditer';
+      }
+
+      function showSavedToast(msg) {
+        edStatus.textContent = msg || '✓ Enregistré';
+        edStatus.classList.add('show');
+        setTimeout(() => edStatus.classList.remove('show'), 2200);
+      }
+
+      function saveEditor() {
+        const rawBlocks = edParagraphs.value.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+        const parsed = rawBlocks.map((block) => {
+          if (/^\[Insister\]/i.test(block)) {
+            return { type: 'insist', text: block.replace(/^\[Insister\]\s*/i, '').trim() };
+          }
+          if (/^\[Transition\]/i.test(block)) {
+            return { type: 'transition', text: block.replace(/^\[Transition\]\s*/i, '').trim() };
+          }
+          return { type: 'text', text: block };
+        });
+
+        SLIDES_DATA[current].time = edTime.value.trim() || DEFAULT_SLIDES[current].time;
+        SLIDES_DATA[current].image = edImage.value.trim();
+        SLIDES_DATA[current].paragraphs = parsed.length ? parsed : DEFAULT_SLIDES[current].paragraphs;
+
+        persistCustomNotes();
+        closeEditor();
+        renderSlide(current);
+        showSavedToast('✓ Enregistré');
+      }
+
+      function resetCurrentSlide() {
+        SLIDES_DATA[current] = JSON.parse(JSON.stringify(DEFAULT_SLIDES[current]));
+        persistCustomNotes();
+        openEditor();
+        renderSlide(current);
+        showSavedToast('↺ Réinitialisé');
+      }
+
+      function exportMarkdown() {
+        let md = '# Script Oral — Atelier 6 : Migration et Mise à Niveau (Upgrade) de Base de Données Oracle\n\n';
+        md += '> **Contexte :** Examen DBA Oracle • INFO5 UPF (2026-2027)  \n';
+        md += '> **Durée cible (partie théorique) :** 10 min 00 s (format global 30 min max, théorie suivie de la pratique)  \n';
+        md += '> **Alignement :** Ce script correspond mot pour mot aux notes présentateur de `presenter.html` et aux 10 slides de `index.html`.\n';
+        SLIDES_DATA.forEach((s) => {
+          md += '\n---\n\n## ' + s.title + '\n\n**[Temps conseillé : ' + s.time + ']**\n\n';
+          if (s.image) md += '> **💡 Image à retenir :** ' + s.image + '\n\n';
+          s.paragraphs.forEach((p) => {
+            if (p.type === 'insist') md += '**[Insister]** ' + p.text + '\n\n';
+            else if (p.type === 'transition') md += '**[Transition]** ' + p.text + '\n\n';
+            else md += p.text + '\n\n';
+          });
+        });
+        const blob = new Blob([md.trimEnd() + '\n'], { type: 'text/markdown;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'script_oral.md';
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showSavedToast('⬇ script_oral.md prêt');
+      }
+
+      btnEditSlide.addEventListener('click', () => {
+        if (speechEditor.classList.contains('open')) closeEditor();
+        else openEditor();
+      });
+      document.getElementById('btn-ed-cancel').addEventListener('click', closeEditor);
+      document.getElementById('btn-ed-save').addEventListener('click', saveEditor);
+      document.getElementById('btn-ed-reset').addEventListener('click', resetCurrentSlide);
+      document.getElementById('btn-export-md').addEventListener('click', exportMarkdown);
 
       // Timer helpers
       function updateTimerUI() {
@@ -929,6 +1201,7 @@
       });
 
       document.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
         if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
           e.preventDefault();
           goToSlide(current + 1);
@@ -971,6 +1244,7 @@
       });
 
       // Init
+      loadCustomNotes();
       buildPills();
       renderSlide(0);
       updateTimerUI();
